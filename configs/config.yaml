@@ -1,0 +1,74 @@
+# Credit Card Fraud Detection: pipeline configuration.
+# Every script reads this file; override the path with --config.
+
+seed: 42
+
+data:
+  # Kaggle "Credit Card Fraud Detection" (ULB Machine Learning Group), public mirror
+  # used by the TensorFlow imbalanced-data tutorial. Identical to the Kaggle CSV.
+  url: https://storage.googleapis.com/download.tensorflow.org/data/creditcard.csv
+  md5: e90efcb83d69faf99fcab8b0255024de
+  raw_path: data/raw/creditcard.csv
+  target: Class
+  # 80 / 20 stratified split. Model selection and thresholds use 5-fold out-of-fold
+  # predictions on the 80% development set; the 20% test set is scored once at the end.
+  test_size: 0.20
+
+features:
+  # Time is seconds since the first transaction (2 days); hour-of-day is derived from it.
+  add_hour: true
+  log_amount: true
+
+imbalance:
+  # SMOTE runs inside each training fold only (imblearn Pipeline), never on validation folds or the test set.
+  # 0.1 = oversample frauds up to 10% of the legitimate count.
+  smote_ratio: 0.1
+  smote_k_neighbors: 5
+
+models:
+  logreg:
+    enabled: true
+    C: 0.1
+    max_iter: 2000
+  random_forest:
+    enabled: true
+    n_estimators: 300
+    max_depth: 14
+    min_samples_leaf: 2
+    max_features: sqrt
+  svm:
+    enabled: true
+    # RBF SVC is O(n^2); it trains on all frauds plus a random sample of legit rows.
+    max_legit_samples: 20000
+    C: 1.0
+    gamma: scale
+  hist_gb:
+    enabled: true
+    learning_rate: 0.05
+    max_iter: 400
+    max_leaf_nodes: 31
+    l2_regularization: 1.0
+
+ensemble:
+  # Soft-voting average of the members' fraud probabilities. Chosen only if it has the
+  # best out-of-fold PR-AUC, like any other candidate.
+  enabled: true
+  members: [random_forest, hist_gb]
+
+cv:
+  folds: 5
+
+threshold:
+  # Two-tier alert policy, both thresholds chosen on out-of-fold predictions:
+  #  - alert (review queue): highest threshold that keeps recall >= target_recall
+  #  - high risk (block / call the customer): threshold with the best F1
+  target_recall: 0.94
+
+cost:
+  # Business view used in the report and dashboard.
+  # A missed fraud loses its transaction amount; each alert costs a manual review.
+  review_cost: 5.0
+
+serving:
+  model_path: models/fraud_model.joblib
+  metadata_path: models/model_card.json

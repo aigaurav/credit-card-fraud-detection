@@ -1,0 +1,47 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - name: Install
+        run: pip install -r requirements.txt pytest pytest-cov httpx ruff
+      - name: Lint
+        run: ruff check .
+      - name: Test (synthetic data, no download needed)
+        run: pytest --cov=fraud_detection --cov-report=term-missing
+
+  docker:
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image
+        run: docker build -t card-fraud-detection:ci .
+      - name: Smoke test the API
+        run: |
+          docker run -d -p 8000:8000 --name api card-fraud-detection:ci
+          for i in $(seq 1 30); do curl -fs localhost:8000/health && break; sleep 2; done
+          curl -fs localhost:8000/model
+          python3 - <<'EOF'
+          import csv, json, urllib.request
+          row = next(csv.DictReader(open("data/sample/demo_transactions.csv")))
+          row.pop("Class")
+          req = urllib.request.Request("http://localhost:8000/predict", json.dumps({k: float(v) for k, v in row.items()}).encode(),
+                                       {"Content-Type": "application/json"})
+          print(urllib.request.urlopen(req).read().decode())
+          EOF

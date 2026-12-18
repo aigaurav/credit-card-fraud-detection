@@ -1,0 +1,18 @@
+services:
+  api:
+    build: .
+    image: card-fraud-detection:latest
+    ports:
+      - "8000:8000"
+    restart: unless-stopped
+
+  dashboard:
+    image: card-fraud-detection:latest
+    depends_on:
+      - api
+    command: ["streamlit", "run", "dashboard/app.py", "--server.port", "8501", "--server.address", "0.0.0.0", "--server.headless", "true"]
+    ports:
+      - "8501:8501"
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "http://localhost:8501/_stcore/health"]
+    restart: unless-stopped

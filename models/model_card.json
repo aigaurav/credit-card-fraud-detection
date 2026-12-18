@@ -1,0 +1,166 @@
+{
+  "model_name": "ensemble",
+  "label": "Ensemble (RF + Gradient Boosting)",
+  "members": [
+    "random_forest",
+    "hist_gb"
+  ],
+  "version": "1.0.0",
+  "trained_at": "2026-11-21T12:25:32+00:00",
+  "threshold": 0.011220642072207914,
+  "high_risk_threshold": 0.7965077840688377,
+  "threshold_policy": {
+    "alert": "highest threshold with out-of-fold recall >= 94%; alerts go to a review queue",
+    "high_risk": "threshold with the best out-of-fold F1; candidates for blocking / calling the customer"
+  },
+  "all_thresholds": {
+    "alert": 0.011220642072207914,
+    "high_risk": 0.7965077840688377,
+    "min_cost": 0.09911150726239779
+  },
+  "data": {
+    "source": "https://storage.googleapis.com/download.tensorflow.org/data/creditcard.csv",
+    "md5": "e90efcb83d69faf99fcab8b0255024de",
+    "rows": 284807,
+    "frauds": 492,
+    "splits": {
+      "dev": {
+        "rows": 227845,
+        "frauds": 394,
+        "fraud_rate": 0.001729
+      },
+      "test": {
+        "rows": 56962,
+        "frauds": 98,
+        "fraud_rate": 0.00172
+      }
+    }
+  },
+  "input_features": [
+    "Time",
+    "V1",
+    "V2",
+    "V3",
+    "V4",
+    "V5",
+    "V6",
+    "V7",
+    "V8",
+    "V9",
+    "V10",
+    "V11",
+    "V12",
+    "V13",
+    "V14",
+    "V15",
+    "V16",
+    "V17",
+    "V18",
+    "V19",
+    "V20",
+    "V21",
+    "V22",
+    "V23",
+    "V24",
+    "V25",
+    "V26",
+    "V27",
+    "V28",
+    "Amount"
+  ],
+  "model_features": [
+    "V1",
+    "V2",
+    "V3",
+    "V4",
+    "V5",
+    "V6",
+    "V7",
+    "V8",
+    "V9",
+    "V10",
+    "V11",
+    "V12",
+    "V13",
+    "V14",
+    "V15",
+    "V16",
+    "V17",
+    "V18",
+    "V19",
+    "V20",
+    "V21",
+    "V22",
+    "V23",
+    "V24",
+    "V25",
+    "V26",
+    "V27",
+    "V28",
+    "log_amount",
+    "hour_sin",
+    "hour_cos"
+  ],
+  "metrics": {
+    "cross_validation": {
+      "folds": 5,
+      "pr_auc_mean": 0.8543191165428949,
+      "pr_auc_std": 0.01981480393061743,
+      "roc_auc_mean": 0.9849288825728767,
+      "roc_auc_std": 0.00933171614186292
+    },
+    "out_of_fold_at_alert": {
+      "pr_auc": 0.8536001093663358,
+      "roc_auc": 0.9841328796717236,
+      "threshold": 0.011220642072207914,
+      "recall": 0.9416243654822335,
+      "precision": 0.027850761954808196,
+      "f1": 0.05410134888807874,
+      "false_positive_rate": 0.05693533991936725,
+      "tp": 371,
+      "fp": 12950,
+      "fn": 23,
+      "tn": 214501,
+      "alerts_per_10k": 584.651846650135
+    },
+    "test_at_alert": {
+      "pr_auc": 0.8792034715176001,
+      "roc_auc": 0.9834463610993075,
+      "threshold": 0.011220642072207914,
+      "recall": 0.9489795918367347,
+      "precision": 0.0256198347107438,
+      "f1": 0.049892703862660946,
+      "false_positive_rate": 0.062201041080472703,
+      "tp": 93,
+      "fp": 3537,
+      "fn": 5,
+      "tn": 53327,
+      "alerts_per_10k": 637.2669498964221
+    },
+    "test_at_high_risk": {
+      "threshold": 0.7965077840688377,
+      "recall": 0.8061224489795918,
+      "precision": 0.9634146341463414,
+      "f1": 0.8777777777777778,
+      "false_positive_rate": 5.2757456387169386e-05,
+      "tp": 79,
+      "fp": 3,
+      "fn": 19,
+      "tn": 56861,
+      "alerts_per_10k": 14.39556195358309
+    },
+    "test_cost": {
+      "fraud_loss": 135.24,
+      "review_cost": 18150.0,
+      "total_cost": 18285.24,
+      "fraud_amount_caught": 10509.69,
+      "cost_without_model": 10644.93,
+      "savings": -7640.31
+    }
+  },
+  "environment": {
+    "python": "3.12.12",
+    "scikit_learn": "1.7.2"
+  },
+  "intended_use": "Ranking card transactions for fraud review. Not for automatic blocking without human review; trained on 2 days of European card data from September 2013."
+}

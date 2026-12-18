@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.coverage
+.DS_Store
+.ipynb_checkpoints/
+
+# 150 MB raw dataset: re-create with `python main.py download`
+data/raw/
+
+# editor / assistant tooling
+.claude/
